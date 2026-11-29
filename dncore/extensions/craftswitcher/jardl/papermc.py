@@ -68,7 +68,7 @@ class ProjectVersion(ServerMCVersion[ProjectBuild]):
             res.raise_for_status()
             builds = [ProjectBuildInfo.model_validate(b) for b in await res.json()]
             return [ProjectBuild(self.mc_version, build)
-                    for build in builds if "server:default" in build.downloads]
+                    for build in reversed(builds) if "server:default" in build.downloads]
 
 
 class PaperServerDownloader(ServerDownloader[ProjectVersion]):
@@ -80,7 +80,9 @@ class PaperServerDownloader(ServerDownloader[ProjectVersion]):
         async with aiohttp.request("GET", url, headers=headers) as res:
             res.raise_for_status()
             info = ProjectInfo.model_validate(await res.json())
-            return [ProjectVersion(self.project_id, ver) for vers in reversed(info.versions.values()) for ver in vers]
+            return [ProjectVersion(self.project_id, ver)
+                    for vers in reversed(info.versions.values())
+                    for ver in reversed(vers)]
 
 
 class WaterfallServerDownloader(PaperServerDownloader):
