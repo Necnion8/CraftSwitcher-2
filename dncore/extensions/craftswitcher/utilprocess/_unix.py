@@ -62,6 +62,8 @@ class UnixPtyProcessWrapper(ProcessWrapper):
                     data = os_read(fd, 1024 * 8)
                 except OSError:
                     break
+                if not data:
+                    break
                 queue_put(_decode(data, "utf-8", errors="ignore"))
         except Exception as e:
             log.exception("Exception in os.read", exc_info=e)
